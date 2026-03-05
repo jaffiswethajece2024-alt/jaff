@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RationSmart · token system</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: url('https://images.unsplash.com/photo-1610348725631-3056e2b9c4e1?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center fixed;
+      background-size: cover;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    /* soft overlay for readability */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 0;
+    }
+
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1400px;
+      border-radius: 48px 48px 32px 32px;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 25px 50px -10px rgba(0, 50, 30, 0.4);
+      border: 1px solid rgba(255, 215, 140, 0.6);
+      overflow: hidden;
+      padding: 25px 30px 35px;
+    }
+
+    /* header with two attractive login panels */
+    .login-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      justify-content: center;
+      margin-bottom: 35px;
+    }
+
+    .login-card {
+      flex: 1 1 280px;
+      background: rgba(255, 242, 220, 0.8);
+      backdrop-filter: blur(4px);
+      border-radius: 40px;
+      padding: 28px 25px;
+      box-shadow: 0 15px 25px rgba(180, 100, 20, 0.2);
+      border: 2px solid #ffcd94;
+      transition: 0.2s;
+    }
+
+    .login-card:hover {
+      border-color: #b35e00;
+      background: rgba(255, 235, 200, 0.9);
+    }
+
+    .login-card h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #4d2e1b;
+      border-left: 10px solid #d9710d;
+      padding-left: 18px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .login-card h2 i {
+      font-size: 2rem;
+      color: #a65300;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8b5a2b;
+      font-size: 1.2rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      border: 2px solid #ebc28b;
+      border-radius: 60px;
+      font-size: 1rem;
+      background: white;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #c45f00;
+      box-shadow: 0 0 0 4px rgba(255, 140, 0, 0.2);
+    }
+
+    .btn-login {
+      background: linear-gradient(145deg, #cc6d00, #9f5100);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.3rem;
+      padding: 14px 25px;
+      border-radius: 60px;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -7px #7b4300;
+      transition: all 0.15s;
+      border: 1px solid #ffb668;
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(145deg, #b15d00, #7a3f00);
+      transform: scale(1.02);
+    }
+
+    /* dashboards */
+    .dashboard-section {
+      display: none;
+      margin-top: 25px;
+      border-radius: 40px;
+      background: rgba(255, 248, 235, 0.8);
+      backdrop-filter: blur(5px);
+      padding: 30px;
+      border: 2px solid #eabb7c;
+    }
+
+    .dashboard-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #3d2b13;
+      margin-bottom: 20px;
+      background: #ffeed3;
+      padding: 10px 30px;
+      border-radius: 100px;
+      width: fit-content;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    .info-panel {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 30px;
+      padding: 22px;
+      box-shadow: 0 6px 18px rgba(160, 100, 20, 0.15);
+      border: 1px solid #ffc489;
+    }
+
+    .info-panel h3 {
+      font-size: 1.7rem;
+      border-bottom: 3px dashed #bc7209;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      color: #623d15;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .editable-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+
+    .editable-row label {
+      font-weight: 600;
+      color: #4a341c;
+      min-width: 120px;
+    }
+
+    .editable-row input, .editable-row select {
+      padding: 12px 20px;
+      border-radius: 40px;
+      border: 2px solid #dba56d;
+      background: white;
+      font-weight: 500;
+      flex: 1 1 180px;
+    }
+
+    .btn-small {
+      background: #e38533;
+      border: none;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #ffc489;
+      transition: 0.1s;
+    }
+
+    .btn-small:hover {
+      background: #b35f1a;
+    }
+
+    .stock-list {
+      background: #f7ebd7;
+      border-radius: 24px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+
+    .stock-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #bc8f5a;
+      font-weight: 500;
+    }
+
+    .token-badge {
+      background: #1b7e4b;
+      color: white;
+      font-weight: 700;
+      font-size: 1.8rem;
+      padding: 15px 25px;
+      border-radius: 50px;
+      display: inline-block;
+      box-shadow: 0 5px 0 #0f4d2e;
+    }
+
+    .sms-indicator {
+      background: #e0f2e9;
+      border-radius: 50px;
+      padding: 12px 20px;
+      color: #0d5934;
+      font-weight: 500;
+    }
+
+    hr {
+      margin: 30px 0 10px;
+      border: 2px solid #ebc18b;
+    }
+
+    .att-vector {
+      text-align: right;
+      font-size: 3rem;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .main-wrapper { padding: 18px; }
+    }
+
+    /* demo hint */
+    .demo-hint {
+      background: #fff2d7;
+      border-radius: 50px;
+      padding: 12px 20px;
+      margin-top: 20px;
+      font-size: 0.95rem;
+      color: #5a3f1f;
+      text-align: center;
+      border: 1px solid #e1a664;
+    }
+  </style>
+</head>
+<body>
+<div class="main-wrapper">
+
+  <!-- double login panels (always visible) -->
+  <div class="login-header">
+    <!-- ADMIN LOGIN CARD -->
+    <div class="login-card" id="adminLoginCard">
+      <h2><i class="fas fa-user-cog"></i> Admin</h2>
+      <div class="input-group"><i class="fas fa-hashtag"></i><input type="text" id="adminPos" placeholder="POS number" value="POS101"></div>
+      <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="adminPass" placeholder="Password" value="admin@123"></div>
+      <button class="btn-login" onclick="adminLogin()"><i class="fas fa-sign-in-alt"></i> Login as Admin</button>
+    </div>
+
+    <!-- CUSTOMER LOGIN CARD -->
+    <div class="login-card" id="customerLoginCard">
+      <h2><i class="fas fa-user"></i> Customer</h2>
+      <div class="input-group"><i class="fas fa-hashtag"></i><input type="text" id="custPos" placeholder="POS number" value="POS101"></div>
+      <div class="input-group"><i class="fas fa-id-card"></i><input type="text" id="rationCard" placeholder="Ration card number" value="RC123456"></div>
+      <div class="input-group"><i class="fas fa-phone-alt"></i><input type="text" id="phone" placeholder="Phone number" value="9876543210"></div>
+      <div class="input-group"><i class="fas fa-key"></i><input type="password" id="custPass" placeholder="Password (signup / login)" value="user123"></div>
+      <button class="btn-login" onclick="customerLogin()"><i class="fas fa-sign-in-alt"></i> Login / Sign up</button>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD (hidden by default) -->
+  <div id="adminDashboard" class="dashboard-section">
+    <div class="dashboard-title"><i class="fas fa-store-alt"></i> Admin dashboard · POS: <span id="adminPosDisplay">POS101</span></div>
+    <div class="dashboard-grid">
+      <!-- left column -->
+      <div class="info-panel">
+        <h3><i class="fas fa-calendar-alt"></i> Date & day</h3>
+        <div class="editable-row"><label>Date:</label><input type="date" id="adminDate" value="2025-04-03"></div>
+        <div class="editable-row"><label>Day:</label><input type="text" id="adminDay" value="Thursday"></div>
+        <button class="btn-small" onclick="updateDatetime()"><i class="fas fa-save"></i> update</button>
+      </div>
+      <div class="info-panel">
+        <h3><i class="fas fa-clock"></i> Opening / Closing</h3>
+        <div class="editable-row"><label>Opens:</label><input type="time" id="openTime" value="08:00"></div>
+        <div class="editable-row"><label>Closes:</label><input type="time" id="closeTime" value="20:00"></div>
+        <button class="btn-small" onclick="updateTimings()"><i class="fas fa-save"></i> save timings</button>
+      </div>
+      <div class="info-panel">
+        <h3><i class="fas fa-ticket-alt"></i> Token limit</h3>
+        <div class="editable-row"><label>Max tokens:</label><input type="number" id="tokenLimit" value="75" min="1"></div>
+        <button class="btn-small" onclick="updateTokenLimit()"><i class="fas fa-save"></i> set limit</button>
+      </div>
+    </div>
+    <!-- stock management -->
+    <div class="info-panel" style="margin-top: 20px;">
+      <h3><i class="fas fa-boxes"></i> Available stock (edit/add)</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px;">
+        <input type="text" placeholder="item name (e.g. Rice)" id="stockName" style="padding:12px; border-radius:40px; border:2px solid #dba56d; flex:2;">
+        <input type="number" placeholder="Kgs" id="stockKgs" style="padding:12px; border-radius:40px; border:2px solid #dba56d; flex:1;">
+        <button class="btn-small" onclick="addStock()"><i class="fas fa-plus-circle"></i> add item</button>
+      </div>
+      <div id="stockListContainer" class="stock-list">
+        <!-- dynamic stock will appear here -->
+      </div>
+    </div>
+    <div class="demo-hint"><i class="fas fa-info-circle"></i> Admin: click on any field to edit, then press its update button.</div>
+  </div>
+
+  <!-- CUSTOMER DASHBOARD (hidden by default) -->
+  <div id="customerDashboard" class="dashboard-section">
+    <div class="dashboard-title"><i class="fas fa-user-check"></i> Welcome, <span id="custNameDisplay">Customer</span></div>
+    <div class="dashboard-grid">
+      <div class="info-panel">
+        <h3><i class="fas fa-calendar"></i> Today's date & day</h3>
+        <p style="font-size:2rem; font-weight:600;" id="custDateDisplay">2025-04-03 (Thursday)</p>
+        <p><i class="fas fa-shop"></i> Open: <span id="custOpen">08:00</span> – <span id="custClose">20:00</span></p>
+      </div>
+      <div class="info-panel">
+        <h3><i class="fas fa-box-open"></i> Available stock (select)</h3>
+        <select id="stockSelect" style="width:100%; padding:15px; border-radius:40px; border:2px solid #bc7209; margin:10px 0;">
+          <option>Rice - 50 kg</option>
+          <option>Wheat - 30 kg</option>
+          <option>Sugar - 15 kg</option>
+        </select>
+        <p><i class="fas fa-clock"></i> Slot booking (select):</p>
+        <select id="slotSelect" style="width:100%; padding:15px; border-radius:40px; border:2px solid #bc7209;">
+          <option>Morning 8-12</option>
+          <option>Afternoon 12-4</option>
+          <option>Evening 4-8</option>
+        </select>
+      </div>
+      <div class="info-panel">
+        <h3><i class="fas fa-receipt"></i> Your token</h3>
+        <div id="tokenDisplayArea">
+          <span class="token-badge">---</span>
+        </div>
+        <div class="sms-indicator" id="smsMock"><i class="fas fa-envelope"></i> 📲 SMS preview</div>
+      </div>
+    </div>
+    <button class="btn-login" style="width:auto; margin-top:30px;" onclick="bookToken()"><i class="fas fa-hand-holding-heart"></i> BOOK NOW (send SMS)</button>
+  </div>
+
+  <!-- extra attractive background elements (images already in body) -->
+  <div class="att-vector"><i class="fas fa-wheat-alt"></i> <i class="fas fa-basket-shopping"></i></div>
+
+  <!-- hidden values for communication -->
+  <div style="display: none;" id="dummyTokenCounter">1023</div>
+</div>
+
+<script>
+  // ---------- GLOBAL SIMULATED DATA ----------
+  let stockItems = [
+    { name: 'Rice', kgs: 50 },
+    { name: 'Wheat', kgs: 30 },
+    { name: 'Sugar', kgs: 15 },
+    { name: 'Oil', kgs: 10 }
+  ];
+
+  let tokenCounter = 1023;        // last token issued
+  let maxTokens = 75;
+  let openTime = '08:00';
+  let closeTime = '20:00';
+  let adminDate = '2025-04-03';
+  let adminDay = 'Thursday';
+
+  // credentials for demo (admin: any POS + pass "admin@123")
+  // customer storage: simple object
+  let customerDB = {
+    '9876543210': { password: 'user123', ration: 'RC123456', pos: 'POS101', name: 'Rajesh' }   // default
+  };
+
+  // logged in customer phone (to track token)
+  let currentCustomerPhone = null;
+
+  // ---------- HELPER: render stock list in admin ----------
+  function renderStock() {
+    const container = document.getElementById('stockListContainer');
+    if (!container) return;
+    let html = '';
+    stockItems.forEach((item, idx) => {
+      html += `<div class="stock-item"><span><i class="fas fa-check-circle" style="color:#2b7d3d;"></i> ${item.name}</span><span>${item.kgs} kg</span></div>`;
+    });
+    container.innerHTML = html || '<div class="stock-item">no stock yet</div>';
+    // update customer stock dropdown
+    const stockSel = document.getElementById('stockSelect');
+    if (stockSel) {
+      let opts = '';
+      stockItems.forEach(s => { opts += `<option>${s.name} - ${s.kgs} kg</option>`; });
+      stockSel.innerHTML = opts || '<option>No stock</option>';
+    }
+  }
+
+  // ---------- ADMIN FUNCTIONS ----------
+  function adminLogin() {
+    const pos = document.getElementById('adminPos').value.trim();
+    const pwd = document.getElementById('adminPass').value.trim();
+    if (pos && pwd === 'admin@123') {   // simple check
+      document.getElementById('adminPosDisplay').innerText = pos;
+      document.getElementById('adminDashboard').style.display = 'block';
+      document.getElementById('customerDashboard').style.display = 'none';
+      // load current values into admin fields
+      document.getElementById('adminDate').value = adminDate;
+      document.getElementById('adminDay').value = adminDay;
+      document.getElementById('openTime').value = openTime;
+      document.getElementById('closeTime').value = closeTime;
+      document.getElementById('tokenLimit').value = maxTokens;
+      renderStock();
+    } else {
+      alert('Invalid admin credentials (use any POS + password: admin@123)');
+    }
+  }
+
+  function updateDatetime() {
+    adminDate = document.getElementById('adminDate').value;
+    adminDay = document.getElementById('adminDay').value;
+    alert(`Date set to ${adminDate} (${adminDay})`);
+    // if customer dashboard visible -> update display
+    if (document.getElementById('customerDashboard').style.display === 'block') {
+      document.getElementById('custDateDisplay').innerText = `${adminDate} (${adminDay})`;
+    }
+  }
+
+  function updateTimings() {
+    openTime = document.getElementById('openTime').value;
+    closeTime = document.getElementById('closeTime').value;
+    alert(`Timing updated: ${openTime} - ${closeTime}`);
+    if (document.getElementById('customerDashboard').style.display === 'block') {
+      document.getElementById('custOpen').innerText = openTime;
+      document.getElementById('custClose').innerText = closeTime;
+    }
+  }
+
+  function updateTokenLimit() {
+    maxTokens = parseInt(document.getElementById('tokenLimit').value, 10) || 75;
+    alert(`Max tokens set to ${maxTokens}`);
+  }
+
+  function addStock() {
+    const name = document.getElementById('stockName').value.trim();
+    const kgs = parseFloat(document.getElementById('stockKgs').value);
+    if (!name || isNaN(kgs) || kgs <= 0) {
+      alert('Enter valid name and Kgs');
+      return;
+    }
+    stockItems.push({ name, kgs });
+    renderStock();
+    document.getElementById('stockName').value = '';
+    document.getElementById('stockKgs').value = '';
+  }
+
+  // ---------- CUSTOMER FUNCTIONS ----------
+  function customerLogin() {
+    const pos = document.getElementById('custPos').value.trim();
+    const ration = document.getElementById('rationCard').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const pwd = document.getElementById('custPass').value.trim();
+
+    if (!pos || !ration || !phone || !pwd) {
+      alert('Please fill all fields');
+      return;
+    }
+
+    // signup if new number
+    if (!customerDB[phone]) {
+      customerDB[phone] = { password: pwd, ration: ration, pos: pos, name: 'Customer' };
+      alert('New account created! You are now logged in.');
+    } else {
+      // verify password & ration
+      if (customerDB[phone].password !== pwd || customerDB[phone].ration !== ration || customerDB[phone].pos !== pos) {
+        alert('Invalid credentials or mismatch with signup data');
+        return;
+      }
+    }
+
+    currentCustomerPhone = phone;
+    document.getElementById('custNameDisplay').innerText = customerDB[phone].name || 'Customer';
+    // populate customer dashboard with current global values
+    document.getElementById('custDateDisplay').innerText = `${adminDate} (${adminDay})`;
+    document.getElementById('custOpen').innerText = openTime;
+    document.getElementById('custClose').innerText = closeTime;
+    renderStock();  // ensures dropdown fresh
+
+    // show dashboard
+    document.getElementById('customerDashboard').style.display = 'block';
+    document.getElementById('adminDashboard').style.display = 'none';
+    // reset token display
+    document.querySelector('#tokenDisplayArea .token-badge').innerText = '---';
+    document.getElementById('smsMock').innerHTML = '<i class="fas fa-envelope"></i> 📲 SMS preview';
+  }
+
+  function bookToken() {
+    if (!currentCustomerPhone) {
+      alert('Please login first');
+      return;
+    }
+    const stockSel = document.getElementById('stockSelect');
+    const slotSel = document.getElementById('slotSelect');
+    const selectedStock = stockSel.value;
+    const selectedSlot = slotSel.value;
+
+    if (!selectedStock || !selectedSlot) {
+      alert('choose stock and slot');
+      return;
+    }
+
+    // generate token number (increment)
+    tokenCounter++;
+    const newToken = tokenCounter;
+
+    // update token badge
+    document.querySelector('#tokenDisplayArea .token-badge').innerText = `#${newToken}`;
+
+    // fake SMS (show in preview)
+    const smsDiv = document.getElementById('smsMock');
+    smsDiv.innerHTML = `<i class="fas fa-check-circle" style="color:#008000;"></i> 📲 SMS sent: Token ${newToken} for ${selectedStock} at slot ${selectedSlot}`;
+
+    alert(`✅ Token ${newToken} booked! SMS sent to ${currentCustomerPhone}.`);
+  }
+
+  // ----- sync customer dashboard if already visible -----
+  window.onload = function() {
+    renderStock();  // initial stock
+    // set admin fields to default
+    document.getElementById('adminDate').value = adminDate;
+    document.getElementById('adminDay').value = adminDay;
+    document.getElementById('openTime').value = openTime;
+    document.getElementById('closeTime').value = closeTime;
+    document.getElementById('tokenLimit').value = maxTokens;
+
+    // show only login cards, dashboards hidden
+    document.getElementById('adminDashboard').style.display = 'none';
+    document.getElementById('customerDashboard').style.display = 'none';
+  };
+</script>
+
+<!-- additional attractive bottom note -->
+<div style="position: relative; z-index: 10; text-align: center; margin-top: 15px; color: #4d3b22;">
+  <i class="fas fa-indian-rupee-sign"></i> राशन स्मार्ट · secure token system <i class="fas fa-mobile-alt"></i>
+</div>
+</body>
+</html>
